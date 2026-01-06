@@ -9,11 +9,11 @@ resize();
 window.addEventListener("resize", resize);
 
 const text = "Shahriyor Chempion 2026 – InshaAllah";
-ctx.font = "bold 50px Arial"; // kichikroq matn
+ctx.font = "bold 50px Arial";
 ctx.textAlign = "center";
 ctx.textBaseline = "middle";
 
-// Matnni offscreen canvasga chizish
+// Offscreen canvas
 const offCanvas = document.createElement("canvas");
 offCanvas.width = canvas.width;
 offCanvas.height = canvas.height;
@@ -27,8 +27,8 @@ offCtx.fillText(text, canvas.width/2, canvas.height/2);
 // Nuqtalarni olish
 const imageData = offCtx.getImageData(0,0,canvas.width,canvas.height);
 const particles = [];
-for(let y=0;y<canvas.height;y+=6){
-  for(let x=0;x<canvas.width;x+=6){
+for(let y=0; y<canvas.height; y+=6){
+  for(let x=0; x<canvas.width; x+=6){
     const idx = (y*canvas.width + x)*4;
     if(imageData.data[idx+3]>128){
       particles.push({
@@ -37,35 +37,37 @@ for(let y=0;y<canvas.height;y+=6){
         tx: x,
         ty: y,
         vx: 0,
-        vy: 0
+        vy: 0,
+        delay: Math.random()*150 // random delay (0-150 frame) → asta paydo bo‘lish
       });
     }
   }
 }
 
-let pulse = 0;
+let frameCount = 0;
 
 function animate(){
-  ctx.fillStyle = "#000"; // qora fon
+  ctx.fillStyle = "#000";
   ctx.fillRect(0,0,canvas.width,canvas.height);
 
-  pulse += 0.03;
-  const scale = 1 + Math.sin(pulse)*0.03; // silliq puls
+  frameCount++;
 
   for(const p of particles){
-    const dx = (p.tx - p.x)*0.1;
-    const dy = (p.ty - p.y)*0.1;
-    p.vx += dx;
-    p.vy += dy;
-    p.vx *= 0.85;
-    p.vy *= 0.85;
-    p.x += p.vx;
-    p.y += p.vy;
+    if(frameCount > p.delay){ // delay tugagach harakat boshlaydi
+      const dx = (p.tx - p.x) * 0.03; // kichik multiplikator → sekinroq
+      const dy = (p.ty - p.y) * 0.03;
+      p.vx += dx;
+      p.vy += dy;
+      p.vx *= 0.88;
+      p.vy *= 0.88;
+      p.x += p.vx;
+      p.y += p.vy;
 
-    ctx.fillStyle = "#fff";
-    ctx.shadowBlur = 8;
-    ctx.shadowColor = "#fff";
-    ctx.fillRect(p.x, p.y, 2, 2);
+      ctx.fillStyle = "#fff";
+      ctx.shadowBlur = 8;
+      ctx.shadowColor = "#fff";
+      ctx.fillRect(p.x, p.y, 2, 2);
+    }
   }
 
   requestAnimationFrame(animate);
